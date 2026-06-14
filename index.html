@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>TaskMaster - Sage & Slate Dashboard</title>
+  <link href="style.css" rel="stylesheet"/>
+  <!-- Google Fonts - Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <!-- Material Symbols Outlined -->
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet"/>
+</head>
+<body class="bg-background text-on-surface antialiased">
+
+  <!-- TopAppBar -->
+  <header class="top-app-bar">
+    <div class="header-left">
+      <button id="mobile-menu-toggle" class="icon-btn mobile-only" aria-label="Toggle Navigation Menu">
+        <span class="material-symbols-outlined">menu</span>
+      </button>
+      <h1 class="logo">TaskMaster</h1>
+    </div>
+    
+    <div class="header-center">
+      <div class="search-bar">
+        <span class="material-symbols-outlined search-icon">search</span>
+        <input id="search-input" type="text" placeholder="Search tasks..." aria-label="Search tasks"/>
+      </div>
+    </div>
+    
+    <div class="header-right">
+      <button id="theme-toggle" class="icon-btn" aria-label="Toggle Dark Mode" title="Toggle Dark/Light Mode">
+        <span class="material-symbols-outlined">dark_mode</span>
+      </button>
+      <button id="clear-completed-btn" class="icon-btn" aria-label="Clear Completed Tasks" title="Clear Completed Tasks">
+        <span class="material-symbols-outlined">delete_sweep</span>
+      </button>
+      <button id="quick-add-btn" class="icon-btn primary-icon-btn" aria-label="Quick Add Task" title="Quick Add Task">
+        <span class="material-symbols-outlined">add_box</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="app-container">
+    <!-- SideNavBar -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <div class="profile-card">
+          <div class="profile-avatar">
+            <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuB6SjjU0FqACuyxOhJKmXlq36xfApG9QOAAdNQpW7m0bsd7-j76RlnULlfazdSfAqFv6umPREcr-VLQDpezJAbho97WakT5uAtsnESQcMYleLGYFyyzxo8jnw4DCtT3KaSf9T_Tbk9l-vme6der3D7vxhpywjwCoL9ikteO4Uy7ekwVXCGY5GWV9RzbwSIeaqUftrARxdV8M0EYiHGyAgAIO_l-GzP3i3dV1iQGReL42e4iWe3fuEkcSPPuKtgL7zhbyjrfVQU4g_o" alt="Alex Johnson's Profile Image"/>
+          </div>
+          <div class="profile-info">
+            <h2 class="profile-name">Alex Johnson</h2>
+            <span class="profile-badge">Pro Account</span>
+          </div>
+        </div>
+      </div>
+      
+      <nav class="sidebar-nav">
+        <div class="nav-section">
+          <a href="#" id="filter-all" class="nav-item active">
+            <span class="material-symbols-outlined icon-fill">assignment</span>
+            <span class="nav-label">All Tasks</span>
+            <span id="all-tasks-count" class="nav-badge">0</span>
+          </a>
+          <a href="#" id="filter-important" class="nav-item">
+            <span class="material-symbols-outlined">grade</span>
+            <span class="nav-label">Important</span>
+            <span id="important-tasks-count" class="nav-badge">0</span>
+          </a>
+        </div>
+        
+        <div class="nav-divider"></div>
+        
+        <div class="nav-section">
+          <div class="section-header">
+            <span class="section-title">Collections</span>
+          </div>
+          <div id="collections-list" class="collections-list">
+            <!-- Loaded dynamically in JS -->
+          </div>
+          <button id="new-collection-btn" class="btn btn-dashed">
+            <span class="material-symbols-outlined">add</span>
+            New Collection
+          </button>
+        </div>
+        
+        <div class="sidebar-footer">
+          <a href="#" class="nav-item footer-item">
+            <span class="material-symbols-outlined">settings</span>
+            <span class="nav-label">Settings</span>
+          </a>
+          <a href="#" class="nav-item footer-item">
+            <span class="material-symbols-outlined">help_outline</span>
+            <span class="nav-label">Help</span>
+          </a>
+        </div>
+      </nav>
+    </aside>
+    
+    <!-- Sidebar Overlay for Mobile View -->
+    <div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <div class="content-wrapper">
+        <!-- Page Header -->
+        <div class="page-header">
+          <div class="header-titles">
+            <h2 id="current-list-title" class="page-title">All Tasks</h2>
+            <p id="current-list-subtitle" class="page-subtitle">Here's an overview of everything you need to do.</p>
+          </div>
+          <button id="clear-completed-main" class="btn btn-secondary">
+            <span class="material-symbols-outlined">clear_all</span>
+            Clear Completed
+          </button>
+        </div>
+
+        <!-- Add Task Input Form -->
+        <form id="add-task-form" class="add-task-card">
+          <div class="add-task-input-wrapper">
+            <span class="material-symbols-outlined add-task-icon">add_circle</span>
+            <input id="task-input" type="text" placeholder="Add a new task..." required aria-label="Task description"/>
+          </div>
+          <div class="add-task-actions">
+            <div class="action-selectors">
+              <!-- Collection Selector -->
+              <div class="select-wrapper">
+                <span class="material-symbols-outlined select-icon">folder</span>
+                <select id="task-collection-select" aria-label="Select collection">
+                  <!-- Dynamically populated -->
+                </select>
+              </div>
+              
+              <!-- Date Picker Input (styled or triggered by a button) -->
+              <div class="date-picker-wrapper">
+                <span class="material-symbols-outlined date-icon">calendar_today</span>
+                <input id="task-date-input" type="date" aria-label="Due date"/>
+              </div>
+
+              <!-- Priority Star Toggle -->
+              <button type="button" id="task-priority-toggle" class="star-toggle-btn" aria-label="Mark as important" title="Mark as Important">
+                <span class="material-symbols-outlined">grade</span>
+              </button>
+            </div>
+            
+            <button type="submit" class="btn btn-primary">Add</button>
+          </div>
+        </form>
+
+        <!-- Tasks List -->
+        <div id="tasks-list" class="tasks-list-container">
+          <!-- Dynamic Task Items here -->
+          <div id="empty-state" class="empty-state">
+            <span class="material-symbols-outlined empty-icon">check_circle</span>
+            <p class="empty-title">All caught up!</p>
+            <p class="empty-description">Create a new task to get started.</p>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- New Collection Dialog (Modal) -->
+  <div id="collection-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">New Collection</h3>
+        <button class="icon-btn modal-close-btn" aria-label="Close modal">&times;</button>
+      </div>
+      <form id="create-collection-form">
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="collection-name">Collection Name</label>
+            <input type="text" id="collection-name" placeholder="e.g. Shopping, Health..." required autocomplete="off"/>
+          </div>
+          <div class="form-group">
+            <label>Choose Color</label>
+            <div class="color-picker-grid">
+              <label class="color-swatch-label">
+                <input type="radio" name="collection-color" value="#316342" checked/>
+                <span class="color-swatch-circle" style="background-color: #316342;"></span>
+              </label>
+              <label class="color-swatch-label">
+                <input type="radio" name="collection-color" value="#4e5c53"/>
+                <span class="color-swatch-circle" style="background-color: #4e5c53;"></span>
+              </label>
+              <label class="color-swatch-label">
+                <input type="radio" name="collection-color" value="#506356"/>
+                <span class="color-swatch-circle" style="background-color: #506356;"></span>
+              </label>
+              <label class="color-swatch-label">
+                <input type="radio" name="collection-color" value="#ba1a1a"/>
+                <span class="color-swatch-circle" style="background-color: #ba1a1a;"></span>
+              </label>
+              <label class="color-swatch-label">
+                <input type="radio" name="collection-color" value="#d97706"/>
+                <span class="color-swatch-circle" style="background-color: #d97706;"></span>
+              </label>
+              <label class="color-swatch-label">
+                <input type="radio" name="collection-color" value="#2563eb"/>
+                <span class="color-swatch-circle" style="background-color: #2563eb;"></span>
+              </label>
+              <label class="color-swatch-label">
+                <input type="radio" name="collection-color" value="#7c3aed"/>
+                <span class="color-swatch-circle" style="background-color: #7c3aed;"></span>
+              </label>
+              <label class="color-swatch-label">
+                <input type="radio" name="collection-color" value="#db2777"/>
+                <span class="color-swatch-circle" style="background-color: #db2777;"></span>
+              </label>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary modal-cancel-btn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Create</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit Task Dialog (Modal) -->
+  <div id="edit-task-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">Edit Task</h3>
+        <button class="icon-btn modal-close-btn" aria-label="Close modal">&times;</button>
+      </div>
+      <form id="edit-task-form">
+        <input type="hidden" id="edit-task-id"/>
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="edit-task-title">Task Description</label>
+            <input type="text" id="edit-task-title" required/>
+          </div>
+          <div class="form-group">
+            <label for="edit-task-collection">Collection</label>
+            <select id="edit-task-collection">
+              <!-- Dynamically populated -->
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="edit-task-date">Due Date</label>
+            <input type="date" id="edit-task-date"/>
+          </div>
+          <div class="form-group check-group">
+            <label class="checkbox-label-container">
+              <input type="checkbox" id="edit-task-priority"/>
+              <span class="custom-checkbox"></span>
+              Mark as Important
+            </label>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary modal-cancel-btn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
