@@ -1,5 +1,7 @@
 # TaskMaster - Sage & Slate Dashboard
 
+![TaskMaster Dashboard Preview](dashboard.png)
+
 A clean, responsive, and minimalist task management web application built from scratch using semantic HTML5, Vanilla CSS3, and Vanilla JavaScript. 
 
 This project implements the custom **Sage & Slate** design language to create a focused, low-contrast, and aesthetic "calm-tech" environment for productivity.
