@@ -98,6 +98,44 @@ const el = {
   editTaskPriorityCheck: document.getElementById('edit-task-priority')
 };
 
+// Cache references to custom select dropdown components
+const customSelects = {
+  add: {
+    container: document.getElementById('task-collection-custom-select'),
+    input: document.getElementById('task-collection-select'),
+    value: document.querySelector('#task-collection-custom-select .custom-select-value'),
+    options: document.querySelector('#task-collection-custom-select .custom-select-options')
+  },
+  edit: {
+    container: document.getElementById('edit-task-custom-select'),
+    input: document.getElementById('edit-task-collection'),
+    value: document.querySelector('#edit-task-custom-select .custom-select-value'),
+    options: document.querySelector('#edit-task-custom-select .custom-select-options')
+  }
+};
+
+// Helper function to set custom select value
+function setCustomSelectValue(selectKey, valueId) {
+  const select = customSelects[selectKey];
+  if (!select || !select.input) return;
+  select.input.value = valueId;
+  
+  const col = state.collections.find(c => c.id === valueId);
+  if (col) {
+    select.value.innerHTML = `
+      <span class="collection-dot" style="background-color: ${col.color}; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px;"></span>
+      <span>${col.name}</span>
+    `;
+  } else {
+    select.value.textContent = 'Select collection';
+  }
+  
+  // Highlight selected option in dropdown list
+  select.options.querySelectorAll('.custom-select-option').forEach(opt => {
+    opt.classList.toggle('selected', opt.dataset.value === valueId);
+  });
+}
+
 // --- INITIALIZATION ---
 function init() {
   loadState();
@@ -186,23 +224,39 @@ function renderCollectionFilters() {
 
 // Populate the task form dropdown lists
 function renderTaskCollectionSelects() {
-  const populateSelect = (selectEl) => {
-    const currentVal = selectEl.value;
-    selectEl.innerHTML = '';
+  const setupOptions = (selectKey) => {
+    const select = customSelects[selectKey];
+    if (!select) return;
+    select.options.innerHTML = '';
+    
     state.collections.forEach(col => {
-      const option = document.createElement('option');
-      option.value = col.id;
-      option.textContent = col.name;
-      selectEl.appendChild(option);
+      const opt = document.createElement('div');
+      opt.className = 'custom-select-option';
+      opt.dataset.value = col.id;
+      opt.innerHTML = `
+        <span class="collection-dot" style="background-color: ${col.color}"></span>
+        <span>${col.name}</span>
+      `;
+      
+      opt.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setCustomSelectValue(selectKey, col.id);
+        select.container.classList.remove('open');
+      });
+      
+      select.options.appendChild(opt);
     });
-    // Restore value if it still exists
-    if (currentVal && state.collections.some(c => c.id === currentVal)) {
-      selectEl.value = currentVal;
+    
+    // Set default value if empty, or verify current is valid
+    let activeVal = select.input.value;
+    if (!activeVal || !state.collections.some(c => c.id === activeVal)) {
+      activeVal = state.collections.length > 0 ? state.collections[0].id : '';
     }
+    setCustomSelectValue(selectKey, activeVal);
   };
-
-  populateSelect(el.taskCollectionSelect);
-  populateSelect(el.editTaskCollectionSelect);
+  
+  setupOptions('add');
+  setupOptions('edit');
 }
 
 // Render the list of tasks based on filters and search
@@ -250,6 +304,7 @@ function renderTasksList() {
     
     // Set left accent bar color dynamically
     taskItem.style.setProperty('--border-left-color', col.color);
+    // Custom inline style mapping for dynamic collections border
     taskItem.style.borderLeft = `4px solid ${col.color}`;
     
     // Format date text
@@ -267,12 +322,13 @@ function renderTasksList() {
       } else if (task.dueDate === tomorrowStr) {
         dateLabel = 'Tomorrow';
       } else {
+        // Simple human readable date format (e.g. Jun 15)
         const parts = task.dueDate.split('-');
         if (parts.length === 3) {
           const dateObj = new Date(parts[0], parts[1]-1, parts[2]);
           dateLabel = dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
           if (dateObj < new Date() && !task.completed) {
-            isUrgent = true;
+            isUrgent = true; // Overdue
           }
         }
       }
@@ -317,6 +373,7 @@ function renderTasksList() {
       </div>
     `;
     
+    // Add Drag & Drop Listeners
     if (!task.completed) {
       taskItem.addEventListener('dragstart', handleDragStart);
       taskItem.addEventListener('dragover', handleDragOver);
@@ -329,14 +386,17 @@ function renderTasksList() {
     el.tasksList.appendChild(taskItem);
   });
   
+  // Set active class on main menu filter lists
   el.filterAll.classList.toggle('active', state.activeFilter.type === 'all');
   el.filterImportant.classList.toggle('active', state.activeFilter.type === 'important');
 }
 
 function updateSidebarCounts() {
+  // All tasks uncompleted count
   const allCount = state.tasks.filter(t => !t.completed).length;
   el.allTasksCount.textContent = allCount;
   
+  // Important uncompleted count
   const impCount = state.tasks.filter(t => t.priority && !t.completed).length;
   el.importantTasksCount.textContent = impCount;
 }
@@ -368,6 +428,7 @@ function handleDragLeave(e) {
 
 function handleDragEnd() {
   this.classList.remove('dragging');
+  // Clear any residual drop borders
   document.querySelectorAll('.task-item').forEach(item => {
     item.style.borderTop = '';
   });
@@ -380,13 +441,17 @@ function handleDrop(e) {
   const targetId = this.dataset.id;
   if (draggedItemId === targetId) return;
   
+  // Find indices in state
   const draggedIndex = state.tasks.findIndex(t => t.id === draggedItemId);
   const targetIndex = state.tasks.findIndex(t => t.id === targetId);
   
   if (draggedIndex > -1 && targetIndex > -1) {
+    // Remove dragged task from array temporarily
     const [draggedTask] = state.tasks.splice(draggedIndex, 1);
+    // Insert it back at target position
     state.tasks.splice(targetIndex, 0, draggedTask);
     
+    // Re-assign order parameters based on index position
     state.tasks.forEach((t, index) => {
       t.order = index;
     });
@@ -400,6 +465,7 @@ function handleDrop(e) {
 function setActiveFilter(type, value = null) {
   state.activeFilter = { type, value };
   
+  // Update header content text
   if (type === 'all') {
     el.currentListTitle.textContent = 'All Tasks';
     el.currentListSubtitle.textContent = "Here's an overview of everything you need to do.";
@@ -429,7 +495,8 @@ function addTask(title, collectionId, dueDate, priority) {
     order: maxOrder + 1
   };
   
-  state.tasks.unshift(newTask);
+  state.tasks.unshift(newTask); // Add to the top of list visually
+  // Re-adjust order indices
   state.tasks.forEach((t, idx) => {
     t.order = idx;
   });
@@ -438,12 +505,13 @@ function addTask(title, collectionId, dueDate, priority) {
   render();
 }
 
-// --- COMPLETE & STAR OPERATORS ---
 function toggleTaskComplete(id) {
   const task = state.tasks.find(t => t.id === id);
   if (task) {
     task.completed = !task.completed;
     saveTasks();
+    
+    // Re-render task item with a small delay for visual feedback/animation
     render();
   }
 }
@@ -492,6 +560,8 @@ function createCollection(name, color) {
   state.collections.push(newCol);
   saveCollections();
   render();
+  
+  // Set active filter to the newly created collection
   setActiveFilter('collection', newId);
 }
 
@@ -536,10 +606,35 @@ function closeMobileMenu() {
 
 // --- EVENT LISTENERS REGISTRATION ---
 function setupEventListeners() {
+  // Custom dropdown triggers
+  Object.keys(customSelects).forEach(key => {
+    const select = customSelects[key];
+    const trigger = select.container.querySelector('.custom-select-trigger');
+    trigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      // Close other select if open
+      const otherKey = key === 'add' ? 'edit' : 'add';
+      customSelects[otherKey].container.classList.remove('open');
+      // Toggle current
+      select.container.classList.toggle('open');
+    });
+  });
+  
+  // Click outside to close selects
+  document.addEventListener('click', () => {
+    Object.keys(customSelects).forEach(key => {
+      customSelects[key].container.classList.remove('open');
+    });
+  });
+
+  // Theme Toggle
   el.themeToggle.addEventListener('click', toggleTheme);
+  
+  // Mobile Nav Toggle
   el.mobileMenuToggle.addEventListener('click', toggleMobileMenu);
   el.sidebarOverlay.addEventListener('click', closeMobileMenu);
   
+  // Main Navigation links
   el.filterAll.addEventListener('click', (e) => {
     e.preventDefault();
     setActiveFilter('all');
@@ -552,11 +647,13 @@ function setupEventListeners() {
     closeMobileMenu();
   });
   
+  // Add Task Star Toggle
   el.taskPriorityToggle.addEventListener('click', function() {
     state.taskFormPriority = !state.taskFormPriority;
     this.classList.toggle('active', state.taskFormPriority);
   });
   
+  // Add Task Submit Form
   el.addTaskForm.addEventListener('submit', (e) => {
     e.preventDefault();
     const title = el.taskInput.value;
@@ -568,44 +665,54 @@ function setupEventListeners() {
     
     addTask(title, colId, date, prio);
     
+    // Reset form elements
     el.taskInput.value = '';
     el.taskDateInput.value = '';
     state.taskFormPriority = false;
     el.taskPriorityToggle.classList.remove('active');
   });
   
+  // Add Task Button (Quick Actions) - Focuses task text input
   el.quickAddBtn.addEventListener('click', () => {
     el.taskInput.focus();
+    // Scroll smoothly to add task input
     el.addTaskForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
   });
 
+  // Clear completed buttons
   el.clearCompletedBtn.addEventListener('click', clearCompleted);
   el.clearCompletedMain.addEventListener('click', clearCompleted);
   
+  // Live Search Bar Key Input
   el.searchInput.addEventListener('input', (e) => {
     state.searchQuery = e.target.value;
     renderTasksList();
   });
   
+  // Interactive Task List delegation (clicks on checkboxes, delete, edit buttons, star toggling)
   el.tasksList.addEventListener('click', (e) => {
+    // 1. Completion checkbox
     const chk = e.target.closest('input[type="checkbox"]');
     if (chk && chk.dataset.toggleId) {
       toggleTaskComplete(chk.dataset.toggleId);
       return;
     }
     
+    // 2. Task Row Star Toggle
     const starBtn = e.target.closest('.task-star-btn');
     if (starBtn && starBtn.dataset.starId) {
       toggleTaskPriority(starBtn.dataset.starId);
       return;
     }
     
+    // 3. Delete Task Button
     const deleteBtn = e.target.closest('.delete-task-btn');
     if (deleteBtn && deleteBtn.dataset.deleteId) {
       deleteTask(deleteBtn.dataset.deleteId);
       return;
     }
     
+    // 4. Edit Task Button (modal open)
     const editBtn = e.target.closest('.edit-task-btn');
     if (editBtn && editBtn.dataset.editId) {
       const task = state.tasks.find(t => t.id === editBtn.dataset.editId);
@@ -613,6 +720,7 @@ function setupEventListeners() {
         el.editTaskIdInput.value = task.id;
         el.editTaskTitleInput.value = task.title;
         el.editTaskCollectionSelect.value = task.collectionId;
+        setCustomSelectValue('edit', task.collectionId);
         el.editTaskDateInput.value = task.dueDate;
         el.editTaskPriorityCheck.checked = task.priority;
         openModal(el.editTaskModal);
@@ -621,8 +729,10 @@ function setupEventListeners() {
     }
   });
   
+  // --- COLLECTION MODAL EVENTS ---
   el.newCollectionBtn.addEventListener('click', () => {
     el.collectionNameInput.value = '';
+    // Choose default swatch (first one checked)
     const swatches = el.createCollectionForm.querySelectorAll('input[name="collection-color"]');
     if (swatches.length > 0) swatches[0].checked = true;
     openModal(el.collectionModal);
@@ -640,6 +750,7 @@ function setupEventListeners() {
     closeModal(el.collectionModal);
   });
   
+  // Modal Cancellation / Close actions
   document.querySelectorAll('.modal-cancel-btn, .modal-close-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       closeModal(el.collectionModal);
@@ -647,6 +758,7 @@ function setupEventListeners() {
     });
   });
   
+  // Click backdrop outside modal to close it
   document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
     backdrop.addEventListener('click', (e) => {
       if (e.target === backdrop) {
@@ -655,6 +767,7 @@ function setupEventListeners() {
     });
   });
   
+  // Save Edit Task Form Submit
   el.editTaskForm.addEventListener('submit', (e) => {
     e.preventDefault();
     const id = el.editTaskIdInput.value;

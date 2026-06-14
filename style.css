@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&display=swap');
+
 /* Style reset and base configuration */
 *, *::before, *::after {
   box-sizing: border-box;
@@ -59,11 +61,11 @@
   --font-family: 'Inter', sans-serif;
   
   /* Corner Radii */
-  --rounded-sm: 0.125rem;
-  --rounded-default: 0.25rem;
-  --rounded-md: 0.375rem;
-  --rounded-lg: 0.5rem;
-  --rounded-xl: 0.75rem;
+  --rounded-sm: 0.125rem; /* 2px */
+  --rounded-default: 0.25rem; /* 4px */
+  --rounded-md: 0.375rem; /* 6px */
+  --rounded-lg: 0.5rem; /* 8px */
+  --rounded-xl: 0.75rem; /* 12px */
   --rounded-full: 9999px;
 
   /* Spacing */
@@ -207,6 +209,7 @@ body {
   align-items: center;
   padding: 0 var(--spacing-lg);
   background-color: var(--surface);
+  border-b: 1px solid var(--outline-variant);
   border-bottom: 1px solid var(--outline-variant);
   box-shadow: 0 1px 3px rgba(0,0,0,0.02);
   transition: background-color 0.25s ease, border-bottom 0.25s ease;
@@ -219,10 +222,11 @@ body {
 }
 
 .logo {
+  font-family: 'Space Grotesk', sans-serif;
   font-size: 24px;
   font-weight: 700;
   color: var(--primary);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
   user-select: none;
 }
 
@@ -354,7 +358,7 @@ body {
 .profile-avatar img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-cover: cover;
 }
 
 .profile-info {
@@ -534,7 +538,7 @@ body {
   font-size: 13px;
   font-weight: 600;
   padding: 8px 16px;
-  border-radius: var(--rounded-default);
+  border-radius: var(--rounded-default); /* 4px radius */
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -589,7 +593,7 @@ body {
 .add-task-card {
   background-color: var(--surface-container-lowest);
   border: 1px solid var(--outline-variant);
-  border-radius: var(--rounded-lg);
+  border-radius: var(--rounded-lg); /* 8px radius */
   padding: var(--spacing-md);
   display: flex;
   flex-direction: column;
@@ -646,13 +650,130 @@ body {
   gap: var(--spacing-sm);
 }
 
-.select-wrapper, .date-picker-wrapper {
+/* Custom Dropdown Component Styling */
+.custom-select {
+  position: relative;
+  width: 160px;
+  user-select: none;
+}
+
+.custom-select.full-width {
+  width: 100%;
+}
+
+.custom-select-trigger {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  background-color: var(--surface-container-low);
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--rounded-default); /* 4px */
+  padding: 6px 12px;
+  height: 32px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--on-surface);
+  transition: background-color 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+
+.custom-select-trigger:hover {
+  background-color: var(--surface-container);
+  border-color: var(--outline);
+}
+
+.custom-select.open .custom-select-trigger {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px rgba(49, 99, 66, 0.12);
+  background-color: var(--surface-container-lowest);
+}
+
+.custom-select-trigger .select-icon {
+  font-size: 16px;
+  color: var(--primary);
+}
+
+.custom-select-value {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: flex;
+  align-items: center;
+}
+
+.custom-select-trigger .select-arrow {
+  font-size: 18px;
+  color: var(--on-surface-variant);
+  transition: transform 0.2s ease;
+  margin-left: auto;
+}
+
+.custom-select.open .select-arrow {
+  transform: rotate(180deg);
+}
+
+.custom-select-options {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  width: 100%;
+  background-color: var(--surface-container-lowest);
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--rounded-md); /* 6px */
+  box-shadow: var(--shadow-modal);
+  z-index: 150;
+  opacity: 0;
+  transform: translateY(-10px);
+  pointer-events: none;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+  max-height: 200px;
+  overflow-y: auto;
+  padding: 4px 0;
+}
+
+.custom-select.open .custom-select-options {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.custom-select-option {
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--on-surface);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  transition: background-color 0.1s, color 0.1s;
+}
+
+.custom-select-option:hover {
+  background-color: var(--surface-container-low);
+}
+
+.custom-select-option.selected {
+  background-color: var(--secondary-container);
+  color: var(--on-secondary-container);
+}
+
+.custom-select-option .collection-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* Date Picker Wrapper Styling */
+.date-picker-wrapper {
   position: relative;
   display: flex;
   align-items: center;
   background-color: var(--surface-container-low);
   border: 1px solid var(--outline-variant);
-  border-radius: var(--rounded-default);
+  border-radius: var(--rounded-default); /* 4px radius */
   padding: 6px 12px;
   height: 32px;
   cursor: pointer;
@@ -662,60 +783,20 @@ body {
   transition: background-color 0.2s, border-color 0.2s, box-shadow 0.2s;
 }
 
-.select-wrapper {
-  padding-right: 32px;
-}
-
-.select-wrapper::after {
-  content: "expand_more";
-  font-family: 'Material Symbols Outlined';
-  font-weight: normal;
-  font-style: normal;
-  font-size: 18px;
-  line-height: 1;
-  position: absolute;
-  right: 8px;
-  top: 50%;
-  transform: translateY(-50%);
-  pointer-events: none;
-  color: var(--on-surface-variant);
-}
-
-.select-wrapper:hover, .date-picker-wrapper:hover {
+.date-picker-wrapper:hover {
   background-color: var(--surface-container);
   border-color: var(--outline);
 }
 
-.select-wrapper:focus-within, .date-picker-wrapper:focus-within {
+.date-picker-wrapper:focus-within {
   border-color: var(--primary);
   box-shadow: 0 0 0 2px rgba(49, 99, 66, 0.12);
 }
 
-.select-icon, .date-icon {
+.date-icon {
   font-size: 16px;
   margin-right: 6px;
   color: var(--primary);
-}
-
-.select-wrapper select {
-  background: transparent;
-  border: none;
-  outline: none;
-  font-size: 12px;
-  font-family: var(--font-family);
-  font-weight: 500;
-  color: var(--on-surface-variant);
-  cursor: pointer;
-  width: 100%;
-  height: 100%;
-  -webkit-appearance: none;
-  appearance: none;
-  padding: 0;
-}
-
-.select-wrapper select option {
-  background-color: var(--surface-container-lowest);
-  color: var(--on-surface);
 }
 
 .date-picker-wrapper input[type="date"] {
@@ -732,6 +813,7 @@ body {
   width: 100%;
 }
 
+/* Custom styling for native date picker icon override */
 .date-picker-wrapper input[type="date"]::-webkit-calendar-picker-indicator {
   position: absolute;
   top: 0;
@@ -766,7 +848,7 @@ body {
 }
 
 .star-toggle-btn.active {
-  color: #eab308;
+  color: #eab308; /* Star yellow */
   font-variation-settings: 'FILL' 1, 'wght' 400;
   transform: scale(1.1);
 }
@@ -787,13 +869,14 @@ body {
   gap: var(--spacing-md);
   background-color: var(--surface-container-lowest);
   border: 1px solid var(--outline-variant);
-  border-radius: var(--rounded-default);
+  border-radius: var(--rounded-default); /* 4px radius */
   padding: var(--spacing-md);
   box-shadow: 0 1px 2px rgba(0,0,0,0.01);
   overflow: hidden;
   transition: border-color 0.25s, box-shadow 0.25s, transform 0.20s, background-color 0.25s;
 }
 
+/* Category Left Border Indicator */
 .task-item::before {
   content: '';
   position: absolute;
@@ -1063,8 +1146,8 @@ body {
   left: 0;
   width: 100%;
   height: 100%;
-  background-color: rgba(25, 28, 28, 0.4);
-  backdrop-filter: blur(8px);
+  background-color: rgba(25, 28, 28, 0.4); /* Semi-transparent slate */
+  backdrop-filter: blur(8px); /* Blur value from design guide */
   -webkit-backdrop-filter: blur(8px);
   z-index: 200;
   display: flex;
@@ -1083,7 +1166,7 @@ body {
 .modal-card {
   background-color: var(--surface-container-lowest);
   border: 1px solid var(--outline-variant);
-  border-radius: var(--rounded-xl);
+  border-radius: var(--rounded-xl); /* 12px radius from design guide */
   width: 90%;
   max-width: 440px;
   box-shadow: var(--shadow-modal);
@@ -1140,7 +1223,7 @@ body {
 .form-group input[type="date"] {
   background-color: var(--surface-container-lowest);
   border: 1px solid var(--outline-variant);
-  border-radius: var(--rounded-default);
+  border-radius: var(--rounded-default); /* 4px radius */
   padding: 8px 12px;
   font-size: 14px;
   font-family: var(--font-family);
@@ -1156,6 +1239,7 @@ body {
   box-shadow: 0 0 0 2px rgba(49, 99, 66, 0.15);
 }
 
+/* Custom Checkbox Dialog Group */
 .check-group {
   margin-top: 4px;
 }
@@ -1213,6 +1297,7 @@ body {
   transform: translate(-50%, -50%) scale(1);
 }
 
+/* Color swatch grid picker */
 .color-picker-grid {
   display: grid;
   grid-template-columns: repeat(8, 1fr);
@@ -1261,6 +1346,7 @@ body {
   border-bottom-right-radius: var(--rounded-xl);
 }
 
+/* Scrollbar Customization */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -1280,6 +1366,7 @@ body {
   background-color: var(--outline);
 }
 
+/* Responsive Overrides (Mobile First / Breakpoints) */
 .mobile-only {
   display: none !important;
 }
@@ -1290,7 +1377,7 @@ body {
   }
   
   .header-center {
-    display: none;
+    display: none; /* Hide search bar on small screens, can toggle or leave inside menu */
   }
   
   .sidebar {
@@ -1352,7 +1439,7 @@ body {
   }
   
   .task-actions {
-    opacity: 1;
+    opacity: 1; /* Show by default on mobile as hover is not available */
   }
   
   .task-item {
