@@ -128,14 +128,18 @@ html.dark {
 }
 
 /* Base styles */
+html, body {
+  height: 100%;
+}
+
 body {
   font-family: var(--font-family);
   background-color: var(--background);
   color: var(--on-surface);
-  min-height: 100vh;
+  height: 100vh;
   display: flex;
   flex-direction: column;
-  overflow-x: hidden;
+  overflow: hidden;
   transition: background-color 0.25s ease, color 0.25s ease;
   line-height: 1.5;
 }
